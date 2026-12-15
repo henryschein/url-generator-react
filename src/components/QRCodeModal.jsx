@@ -2,8 +2,17 @@ import React, { useState, useEffect } from 'react';
 import { Modal, Button } from 'react-bootstrap';
 import { QRCodeSVG } from 'qrcode.react';
 
+// Returns "#rrggbb" for a 3- or 6-digit hex code (with or without "#"), otherwise null
+const parseHexColor = (value) => {
+  const hex = value.trim().replace(/^#/, '').toLowerCase();
+  if (/^[0-9a-f]{6}$/.test(hex)) return `#${hex}`;
+  if (/^[0-9a-f]{3}$/.test(hex)) return `#${[...hex].map(c => c + c).join('')}`;
+  return null;
+};
+
 const QRCodeModal = ({ show, onHide, url }) => {
   const [qrColor, setQrColor] = useState('#000000');
+  const [hexInput, setHexInput] = useState('#000000');
   const [uploadedLogo, setUploadedLogo] = useState(null);
   const [borderRadius, setBorderRadius] = useState(10);
   const [processedSVG, setProcessedSVG] = useState(null);
@@ -64,6 +73,22 @@ const QRCodeModal = ({ show, onHide, url }) => {
       }
     }
   }, [uploadedLogo]);
+
+  const applyColor = (color) => {
+    setQrColor(color);
+    setHexInput(color);
+  };
+
+  // Update live once a full 6-digit code is entered; shorthand waits for blur/Enter
+  const handleHexChange = (e) => {
+    const value = e.target.value;
+    setHexInput(value);
+    const color = parseHexColor(value);
+    if (color && value.trim().replace(/^#/, '').length === 6) setQrColor(color);
+  };
+
+  // Tidy up the typed value, or go back to the current color if it isn't valid
+  const commitHexInput = () => applyColor(parseHexColor(hexInput) || qrColor);
 
   const handleFileUpload = (event) => {
     const file = event.target.files?.[0];
@@ -201,10 +226,21 @@ const QRCodeModal = ({ show, onHide, url }) => {
                   type="color"
                   className="form-control form-control-color"
                   value={qrColor}
-                  onChange={(e) => setQrColor(e.target.value)}
+                  onChange={(e) => applyColor(e.target.value)}
+                  aria-label="Pick QR code color"
                   style={{ width: '60px', height: '40px' }}
                 />
-                <input type="text" className="form-control flex-grow-1" value={qrColor} readOnly />
+                <input
+                  type="text"
+                  className="form-control flex-grow-1"
+                  value={hexInput}
+                  onChange={handleHexChange}
+                  onBlur={commitHexInput}
+                  onKeyDown={(e) => e.key === 'Enter' && commitHexInput()}
+                  placeholder="#000000"
+                  spellCheck={false}
+                  aria-label="QR code color hex code"
+                />
               </div>
             </div>
 
@@ -256,14 +292,16 @@ const QRCodeModal = ({ show, onHide, url }) => {
 
             {/* URL Display */}
             <div className="mb-3">
-              <label className="form-label fw-bold text-primary-dark">URL</label>
-              <input
-                type="text"
-                className="form-control"
-                value={url}
-                readOnly
-                style={{ backgroundColor: 'var(--bg-light)' }}
-              />
+              <div className="fw-bold text-primary-dark mb-1">This QR code links to</div>
+              <div
+                className="small text-break"
+                style={{ maxHeight: '6rem', overflowY: 'auto' }}
+              >
+                {url}
+              </div>
+              <small className="form-text text-muted d-block mt-1">
+                To change this link, close this window and update the form.
+              </small>
             </div>
           </div>
         </div>

@@ -28,25 +28,27 @@ export const useURLGenerator = (formData, selectedGroups) => {
     // Check if we have minimum required fields for tagged URLs
     const hasRequiredUTMFields = date && project && jobNumber && division;
 
+    // Untagged URL: only needs the base URL
+    const buildGenericUrl = () => buildURL(baseUrl, {
+      items,
+      promo,
+      pricing,
+      urlPart: '',
+      dateProjectJob: '',
+      contentUtm: '',
+      division,
+      formType,
+      isGeneric: true,
+      isHenrySchein
+    });
+
     urlCategories.forEach(group => {
       // For Generic URLs, ALWAYS generate if we have a base URL
       if (group.key === "Generic") {
         const categoryUrls = [];
         group.subcategories.forEach(sub => {
           if (selectedGroups[sub.key]) {
-            const url = buildURL(baseUrl, {
-              items,
-              promo,
-              pricing,
-              urlPart: sub.urls[0],
-              dateProjectJob: '',
-              contentUtm: '',
-              division,
-              formType,
-              isGeneric: true,
-              isHenrySchein
-            });
-            categoryUrls.push({ subcategory: sub.name, name: sub.name, url });
+            categoryUrls.push({ subcategory: sub.name, name: sub.name, url: buildGenericUrl() });
           }
         });
         if (categoryUrls.length > 0) {
@@ -85,19 +87,25 @@ export const useURLGenerator = (formData, selectedGroups) => {
         }
         return;
       }
-      // For all other groups, check requirements
-      if (group.requiresMarketo && !formData.marketoFolderName) return;
-      if (group.requiresQRContent && !formData.qrCodeContent) return;
-      if (group.requiresVendorName && !formData.webLinkVendorName) return;
-      if (group.requiresTradePub && !formData.tradePublicationName) return;
-      
-      // For non-generic URLs, check if required UTM fields are filled
-      if (!hasRequiredUTMFields) return;
+      // For all other groups, tagged URLs need the UTM fields plus any group-specific input
+      const canGenerateTagged = hasRequiredUTMFields
+        && !(group.requiresMarketo && !formData.marketoFolderName)
+        && !(group.requiresQRContent && !formData.qrCodeContent)
+        && !(group.requiresVendorName && !formData.webLinkVendorName)
+        && !(group.requiresTradePub && !formData.tradePublicationName);
 
       const categoryUrls = [];
 
       group.subcategories.forEach(sub => {
         if (!selectedGroups[sub.key]) return;
+
+        // Generic subcategories (e.g. QR Code) bypass the tagging requirements
+        if (sub.isGeneric) {
+          categoryUrls.push({ subcategory: sub.name, name: sub.name, url: buildGenericUrl() });
+          return;
+        }
+
+        if (!canGenerateTagged) return;
 
         const processUrl = (urlPart, contentUtm, subName) => {
           let finalUrlPart = urlPart;

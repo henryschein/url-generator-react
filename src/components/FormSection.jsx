@@ -215,6 +215,9 @@ const FormSection = ({ formData, errors, handleInputChange, handleBlur, selected
     setTimeout(() => setSpaceRemovalMessage(''), 3000);
   };
 
+  // Generic (untagged) links only need the Page URL
+  const isGenericSelected = selectedGroups.Generic || selectedGroups.QRCodeGeneric;
+
   // Check if any conditional inputs need to be shown
   const showConditionalInputs =
     selectedGroups.EmailMarketoSCS ||
@@ -449,7 +452,7 @@ const FormSection = ({ formData, errors, handleInputChange, handleBlur, selected
                 value={formData.date}
                 onChange={handleInputChange}
                 helpText="Select the live date"
-                required={!selectedGroups.Generic}
+                required={!isGenericSelected}
               />
             </Col>
 
@@ -460,7 +463,7 @@ const FormSection = ({ formData, errors, handleInputChange, handleBlur, selected
                 value={formData.project}
                 onChange={handleInputChange}
                 helpText="Ex: CADCAM"
-                required={!selectedGroups.Generic}
+                required={!isGenericSelected}
               />
             </Col>
 
@@ -472,7 +475,7 @@ const FormSection = ({ formData, errors, handleInputChange, handleBlur, selected
                 onChange={handleInputChange}
                 error={errors.jobNumber}
                 helpText="Ex: 26DSLandingPage4234"
-                required={!selectedGroups.Generic}
+                required={!isGenericSelected}
               />
             </Col>
 
@@ -492,7 +495,7 @@ const FormSection = ({ formData, errors, handleInputChange, handleBlur, selected
                   { value: '340b', label: '340b' },
                   { value: 'corporate', label: 'Corporate' }
                 ]}
-                required={!selectedGroups.Generic}
+                required={!isGenericSelected}
               />
             </Col>
 
@@ -508,7 +511,7 @@ const FormSection = ({ formData, errors, handleInputChange, handleBlur, selected
                     { value: 'dp=true', label: 'Yes' },
                     { value: 'dp=false', label: 'No' }
                   ]}
-                  required={!selectedGroups.Generic}
+                  required={!isGenericSelected}
                 />
               </Col>
             )}

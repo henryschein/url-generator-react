@@ -246,7 +246,7 @@ const HelpModal = ({ show, onHide }) => {
                       </tr>
                       <tr>
                         <td><strong>QR Code</strong></td>
-                        <td>QR code links for Nxtbook and external sources</td>
+                        <td>QR code links for generic (untagged), Nxtbook and external sources</td>
                       </tr>
                       <tr>
                         <td><strong>Telesales</strong></td>
@@ -283,11 +283,12 @@ const HelpModal = ({ show, onHide }) => {
               <Accordion.Header>How do I use QR Codes with this tool?</Accordion.Header>
               <Accordion.Body>
                 <p>
-                  QR Code links require you to specify the <strong>QR Code Content</strong>, which is what the QR code will represent 
+                  Tagged QR Code links require you to specify the <strong>QR Code Content</strong>, which is what the QR code will represent 
                   (usually a product name or category).
                 </p>
                 <p>Supported QR sources:</p>
                 <ul>
+                  <li><strong>Generic (Untagged):</strong> For QR codes without tracking; only the Page URL is required</li>
                   <li><strong>Nxtbook:</strong> For digital publication QR codes</li>
                   <li><strong>External:</strong> For other QR code sources</li>
                 </ul>
@@ -413,7 +414,7 @@ const HelpModal = ({ show, onHide }) => {
                   <li>For GA4-tagged URLs, fill Date, Project, Job Number, and Division</li>
                   <li>Check that at least one channel category is selected in the Filters</li>
                   <li>For Email, ensure Marketo Folder Name is filled</li>
-                  <li>For QR Code, ensure QR Code Content is filled</li>
+                  <li>For tagged QR Codes (Nxtbook, External), ensure QR Code Content is filled</li>
                 </ul>
                 <p className="mb-0 small">
                   Need more help? Contact your marketing operations team or check with your administrator.

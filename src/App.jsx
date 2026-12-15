@@ -85,7 +85,7 @@ const App = () => {
   };
 
   const isFormValid = formData.pageUrl && (
-    selectedGroups.Generic || (
+    selectedGroups.Generic || selectedGroups.QRCodeGeneric || selectedGroups.DynamicYieldWebAds || (
       formData.date && 
       formData.project && 
       formData.jobNumber && 

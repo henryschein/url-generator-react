@@ -113,6 +113,7 @@ export const urlCategories = [
     key: "QRCode",
     requiresQRContent: true,
     subcategories: [
+      { name: "Generic (Untagged)", key: "QRCodeGeneric", urls: [""], isGeneric: true },
       { name: "Nxtbook", key: "QRCodeNxtBook", urls: ["utm_source=nxtbook&utm_medium=qrcode"] },
       { name: "External", key: "QRCodeExternal", urls: ["utm_source=external&utm_medium=qrcode"] }
     ]

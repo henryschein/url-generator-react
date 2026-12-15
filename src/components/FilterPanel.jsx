@@ -1,23 +1,28 @@
-import React from 'react';
+import React, { useId } from 'react';
 import './FilterPanel.css';
 
-const FilterCheckbox = ({ checked, onChange, label, indent = 0 }) => (
-  <div className={`form-check filter-checkbox-indent-${indent}`}>
-    <input
-      className="form-check-input"
-      type="checkbox"
-      checked={checked}
-      onChange={onChange}
-      id={`filter-${label.replace(/\s+/g, '-')}`}
-    />
-    <label 
-      className={`form-check-label filter-label-size-${indent}`}
-      htmlFor={`filter-${label.replace(/\s+/g, '-')}`}
-    >
-      {label}
-    </label>
-  </div>
-);
+const FilterCheckbox = ({ checked, onChange, label, indent = 0 }) => {
+  // Labels repeat across categories (e.g. "External"), so ids can't be built from them
+  const id = useId();
+
+  return (
+    <div className={`form-check filter-checkbox-indent-${indent}`}>
+      <input
+        className="form-check-input"
+        type="checkbox"
+        checked={checked}
+        onChange={onChange}
+        id={id}
+      />
+      <label 
+        className={`form-check-label filter-label-size-${indent}`}
+        htmlFor={id}
+      >
+        {label}
+      </label>
+    </div>
+  );
+};
 
 const FilterCategory = ({ group, selectedGroups, onCheckboxChange }) => (
   <div className="filter-category">
