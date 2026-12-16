@@ -1,3 +1,17 @@
+// How item codes are written in GEP search URLs (/search/<codes>)
+const GEP_ITEM_FORMATS = {
+  // /search/5702440,1126402
+  comma: (codes) => codes.join(','),
+  // Previous format: /search/"5702440""1126402" (quotes encoded as %22)
+  quoted: (codes) => codes.map(code => `%22${code}%22`).join('')
+};
+
+// To revert to the previous format, change this to 'quoted'
+const GEP_ITEM_FORMAT = 'comma';
+
+const formatGepItems = (items) =>
+  GEP_ITEM_FORMATS[GEP_ITEM_FORMAT](items.split(',').filter(Boolean));
+
 // Sanitize URL by removing duplicate '&' and trailing '&' or '?'
 function sanitizeURL(url) {
   if (!url.includes('?')) return url;
@@ -38,9 +52,7 @@ export const buildURL = (baseUrl, options) => {
   if (isGeneric) {
     if (isHenrySchein) {
       if (formType === 'gep' && items) {
-        // GEP format: /search/"item1""item2""item3"
-        const formattedItems = items.split(',').map(code => `%22${code}%22`).join('');
-        base = base.replace(/\/search\/?$/, `/search/${formattedItems}`);
+        base = base.replace(/\/search\/?$/, `/search/${formatGepItems(items)}`);
         queryParams.push('type=products', 'exactsearch=false');
       } else if (items) {
         queryParams.push(`productid=${items}`);
@@ -68,9 +80,7 @@ export const buildURL = (baseUrl, options) => {
   // Handle Tagged URLs
   if (isHenrySchein) {
     if (formType === 'gep' && items) {
-      // GEP format: /search/"item1""item2""item3"
-      const formattedItems = items.split(',').map(code => `%22${code}%22`).join('');
-      base = base.replace(/\/search\/?$/, `/search/${formattedItems}`);
+      base = base.replace(/\/search\/?$/, `/search/${formatGepItems(items)}`);
       queryParams.push('type=products', 'exactsearch=false');
     } else if (items) {
       queryParams.push(`productid=${items}`);
