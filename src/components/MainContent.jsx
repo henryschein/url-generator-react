@@ -4,6 +4,7 @@ import FormSection from './FormSection';
 import URLResults from './URLResults';
 import Navigation from './Navigation';
 import Footer from './Footer';
+import MovedNotice from './MovedNotice';
 import './MainContent.css'
 
 const MainContent = ({ 
@@ -15,11 +16,13 @@ const MainContent = ({
   onCopyAll, 
   isFormValid,
   onToggleMobileFilters,
-  removeSpacesFromItems
+  removeSpacesFromItems,
+  linkImport
 }) => {
   return (
     <div className="content-column">
       <Navigation onToggleFilters={onToggleMobileFilters} />
+      <MovedNotice />
       
       <div className="main-content-scrollable">
 
@@ -36,6 +39,7 @@ const MainContent = ({
                 selectedGroups={selectedGroups}
                 formType={formData.formType}
                 removeSpacesFromItems={removeSpacesFromItems}
+                linkImport={linkImport}
               />
             </Card.Body>
           </Card>

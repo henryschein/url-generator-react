@@ -2,9 +2,11 @@ import React, { useState, useEffect, useCallback } from 'react';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import { useFormValidation } from './hooks/useFormValidation';
 import { useURLGenerator } from './hooks/useURLGenerator';
+import { useLinkImport } from './hooks/useLinkImport';
 import { useFormType } from './hooks/useFormType';
 import { urlCategories } from './data/urlCategories';
 import AppLayout from './components/AppLayout';
+import LinkImportModal from './components/LinkImportModal';
 import './App.css';
 import './index.css';
 
@@ -28,7 +30,7 @@ const App = () => {
     formType: 'gep'
   };
 
-  const { formData, errors, handleInputChange, setFormData, removeSpacesFromItems } = useFormValidation(initialFormData);
+  const { formData, errors, handleInputChange, setFormData, replaceFormData, removeSpacesFromItems } = useFormValidation(initialFormData);
 
   const [selectedGroups, setSelectedGroups] = useState({
     Generic: true,
@@ -36,6 +38,9 @@ const App = () => {
     SocialMeta: true,
     SocialTwitter: true
   });
+
+  const linkImport = useLinkImport({ formData, selectedGroups, replaceFormData, setSelectedGroups });
+  const { clearStatus: clearImportStatus } = linkImport;
 
   const hasRequiredUTMFields = formData.date && formData.project && formData.jobNumber && formData.division;
   const showTaggedURLs = !selectedGroups.Generic && hasRequiredUTMFields;
@@ -53,18 +58,20 @@ const App = () => {
   }, [generateURLs]);
 
   const enhancedHandleInputChange = useCallback((e) => {
+    clearImportStatus();
     if (e.target.name === 'formType') {
       handleFormTypeChange(e);
     } else {
       handleInputChange(e);
     }
-  }, [handleInputChange, handleFormTypeChange]);
+  }, [handleInputChange, handleFormTypeChange, clearImportStatus]);
 
   const handleCheckboxChange = useCallback((key) => {
+    clearImportStatus();
     setSelectedGroups(prev => {
       return { ...prev, [key]: !prev[key] };
     });
-  }, []);
+  }, [clearImportStatus]);
 
   const copyAllURLs = () => {
     if (generatedUrls.length === 0) {
@@ -116,6 +123,13 @@ const App = () => {
         showTaggedURLs={showTaggedURLs}
         hasRequiredUTMFields={hasRequiredUTMFields}
         removeSpacesFromItems={removeSpacesFromItems}
+        linkImport={linkImport}
+      />
+      <LinkImportModal
+        pending={linkImport.pending}
+        onConfirm={linkImport.confirm}
+        onKeepLink={linkImport.keepLink}
+        onCancel={linkImport.cancel}
       />
     </div>
   );

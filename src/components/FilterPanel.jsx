@@ -1,7 +1,7 @@
 import React, { useId } from 'react';
 import './FilterPanel.css';
 
-const FilterCheckbox = ({ checked, onChange, label, indent = 0 }) => {
+const FilterCheckbox = ({ checked, onChange, label, filterKey, indent = 0 }) => {
   // Labels repeat across categories (e.g. "External"), so ids can't be built from them
   const id = useId();
 
@@ -13,6 +13,7 @@ const FilterCheckbox = ({ checked, onChange, label, indent = 0 }) => {
         checked={checked}
         onChange={onChange}
         id={id}
+        data-filter-key={filterKey}
       />
       <label 
         className={`form-check-label filter-label-size-${indent}`}
@@ -35,6 +36,7 @@ const FilterCategory = ({ group, selectedGroups, onCheckboxChange }) => (
           checked={!!selectedGroups[sub.key]}
           onChange={() => onCheckboxChange(sub.key)}
           label={sub.name}
+          filterKey={sub.key}
           indent={0}
         />
         {sub.tier2 && selectedGroups[sub.key] && (
@@ -45,6 +47,7 @@ const FilterCategory = ({ group, selectedGroups, onCheckboxChange }) => (
                 checked={!!selectedGroups[tier.key]}
                 onChange={() => onCheckboxChange(tier.key)}
                 label={tier.name}
+                filterKey={tier.key}
                 indent={1}
               />
             ))}

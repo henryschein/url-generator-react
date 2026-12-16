@@ -13,6 +13,9 @@ const Footer = () => {
           alt="Henry Schein"
         />
       </div>
+      <p className="app-version">
+        Version {import.meta.env.VITE_APP_VERSION} · Updated {import.meta.env.VITE_BUILD_DATE}
+      </p>
     </footer>
   );
 };

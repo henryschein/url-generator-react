@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { urlCategories } from '../data/urlCategories';
-import { buildURL } from '../utils/urlHelpers';
+import { buildURL, isHenryScheinURL, splitURL } from '../utils/urlHelpers';
 
 export const useURLGenerator = (formData, selectedGroups) => {
   const [generatedUrls, setGeneratedUrls] = useState([]);
@@ -12,7 +12,9 @@ export const useURLGenerator = (formData, selectedGroups) => {
     }
 
     const urls = [];
-    const baseUrl = formData.pageUrl.trim().toLowerCase();
+    // Only the path is lowercased: query values and #fragments can be case-sensitive
+    const { path, query, hash } = splitURL(formData.pageUrl.trim());
+    const baseUrl = `${path.toLowerCase()}${query && `?${query}`}${hash}`;
     const items = formData.items.trim().replace(/\s/g, '');
     const promo = formData.promo.trim().toLowerCase();
     const date = formData.date.replace(/-/g, '');
@@ -22,18 +24,18 @@ export const useURLGenerator = (formData, selectedGroups) => {
     const pricing = formData.pricing;
     const vanity = formData.vanity.split('/').pop() || '';
     const dateProjectJob = `utm_campaign=${date}-${project}-${jobNumber}`;
-    const isHenrySchein = baseUrl.includes('henryschein') || baseUrl.includes('kentexpress');
+    const isHenrySchein = isHenryScheinURL(path);
     const formType = formData.formType;
 
     // Check if we have minimum required fields for tagged URLs
     const hasRequiredUTMFields = date && project && jobNumber && division;
 
     // Untagged URL: only needs the base URL
-    const buildGenericUrl = () => buildURL(baseUrl, {
+    const buildGenericUrl = (urlPart = '') => buildURL(baseUrl, {
       items,
       promo,
       pricing,
-      urlPart: '',
+      urlPart,
       dateProjectJob: '',
       contentUtm: '',
       division,
@@ -63,22 +65,7 @@ export const useURLGenerator = (formData, selectedGroups) => {
         const categoryUrls = [];
         group.subcategories.forEach(sub => {
           if (selectedGroups[sub.key]) {
-            const genericUrl = buildURL(baseUrl, {
-              items,
-              promo,
-              pricing,
-              urlPart: '',
-              dateProjectJob: '',
-              contentUtm: '',
-              division: '',
-              formType,
-              isGeneric: true,
-              isHenrySchein
-            });
-            // Append fromDy=true to whatever the generic URL produced
-            const url = genericUrl.includes('?') 
-              ? `${genericUrl}&fromDy=true` 
-              : `${genericUrl}?fromDy=true`;
+            const url = buildGenericUrl(sub.urls[0]);
             categoryUrls.push({ subcategory: sub.name, name: sub.name, url });
           }
         });

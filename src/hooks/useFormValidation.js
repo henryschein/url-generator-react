@@ -27,6 +27,12 @@ const handleInputChange = useCallback((e) => {
   }
 }, [formData.country, formData.items]);
 
+  // Replace every field at once, such as when filling the form from a link
+  const replaceFormData = useCallback((data) => {
+    setFormData(data);
+    setErrors(validateAllFields(data, data.country || 'us'));
+  }, []);
+
   const validateForm = useCallback(() => {
     const currentCountry = formData.country || 'us';
     const newErrors = validateAllFields(formData, currentCountry);
@@ -74,6 +80,7 @@ const handleInputChange = useCallback((e) => {
   return {
     formData,
     setFormData,
+    replaceFormData,
     errors,
     handleInputChange,
     validateForm,

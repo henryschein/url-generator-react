@@ -1,172 +1,30 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Row, Col, Form, Alert, Card, Container, Dropdown } from 'react-bootstrap';
 import FormInput, { SelectInput } from './FormInput';
 import './FormSection.css';
-import { flags } from '../assets/flags';
+import LinkImportStatus from './LinkImportStatus';
+import { COUNTRY_CONFIG } from '../data/countries';
+import { divisions } from '../data/divisions';
 
-const FormSection = ({ formData, errors, handleInputChange, handleBlur, selectedGroups, formType, removeSpacesFromItems }) => {
+const FormSection = ({ formData, errors, handleInputChange, handleBlur, selectedGroups, formType, removeSpacesFromItems, linkImport }) => {
   const [isSwitching, setIsSwitching] = useState(false);
   const [spaceRemovalMessage, setSpaceRemovalMessage] = useState('');
-
-  // Country configuration
-  const COUNTRY_CONFIG = {
-    oneweb: {
-      us: {
-        label: 'United States',
-        shortLabel: 'US',
-        flag: flags.us,
-        url: 'https://www.henryschein.com/us-en/shopping/products.aspx',
-        itemCodePattern: /^\d{7}$/,
-        itemCodeHelp: 'Comma-separated 7-digit codes (e.g., 5702440,1126402,1126403)'
-      },
-      uk: {
-        label: 'United Kingdom',
-        shortLabel: 'UK',
-        flag: flags.uk,
-        url: 'https://www.henryschein.co.uk/gb-en/shopping/products.aspx',
-        itemCodePattern: /^[A-Za-z0-9]{1,10}$/,
-        itemCodeHelp: 'Comma-separated item codes, can be alphanumeric (e.g., 0915,101025,1130364,H085413)'
-      },
-      kentExpress: {
-        label: 'Kent Express',
-        shortLabel: 'KE',
-        flag: flags.uk,
-        url: 'https://www.kentexpress.co.uk/gb-en/shopping/products.aspx',
-        itemCodePattern: /^[A-Za-z0-9]{1,10}$/,
-        itemCodeHelp: 'Comma-separated item codes, can be alphanumeric (e.g., KX228006,9792761,207388)'
-      },
-      ireland: {
-        label: 'Ireland',
-        shortLabel: 'IE',
-        flag: flags.ie,
-        url: 'https://www.henryschein.ie/ie-en/shopping/products.aspx',
-        itemCodePattern: /^\d{7}$/,
-        itemCodeHelp: 'Comma-separated 7-digit codes (e.g., 5702440,1126402,1126403)'
-      },
-      canadaEn: {
-        label: 'Canada (English)',
-        shortLabel: 'CA-EN',
-        flag: flags.ca,
-        url: 'https://www.henryschein.ca/ca-en/shopping/products.aspx',
-        itemCodePattern: /^\d{6,7}$/,
-        itemCodeHelp: 'Comma-separated 6 or 7-digit codes (e.g., 5702440,1126402,1126403)'
-      },
-      canadaFr: {
-        label: 'Canada (Français)',
-        shortLabel: 'CA-FR',
-        flag: flags.ca,
-        url: 'https://www.henryschein.ca/ca-fr/shopping/products.aspx',
-        itemCodePattern: /^\d{6,7}$/,
-        itemCodeHelp: 'Comma-separated 6 or 7-digit codes (e.g., 5702440,1126402,1126403)'
-      },
-      france: {
-        label: 'France',
-        shortLabel: 'FR-FR',
-        flag: flags.fr,
-        url: 'https://www.henryschein.fr/fr-fr/shopping/products.aspx',
-        itemCodePattern: /^\d{3}-\d{4}$/,
-        itemCodeHelp: 'Comma-separated codes in the format 878-0128, 123-4567, etc.'
-      },
-      netherlands: {
-        label: 'Netherlands',
-        shortLabel: 'NL',
-        flag: flags.nl,
-        url: 'https://www.henryschein.nl/nl-nl/shopping/products.aspx',
-        itemCodePattern: /^\d{6}$/,
-        itemCodeHelp: 'Comma-separated 6-digit codes (e.g., 570244,112640,112640)'
-      }
-
-    },
-    gep: {
-      us: {
-        label: 'United States',
-        shortLabel: 'US',
-        flag: flags.us,
-        url: 'https://www.henryschein.com/en-us/search/',
-        itemCodePattern: /^\d{7}$/,
-        itemCodeHelp: 'Comma-separated 7-digit codes (e.g., 5702440,1126402,1126403)'
-      },
-      uk: {
-        label: 'United Kingdom',
-        shortLabel: 'UK',
-        flag: flags.uk,
-        url: 'https://www.henryschein.co.uk/search/',
-        itemCodePattern: /^[A-Za-z0-9]{1,10}$/,
-        itemCodeHelp: 'Comma-separated item codes, can be alphanumeric (e.g., 0915,101025,1130364,H085413)'
-      },
-      kentExpress: {
-        label: 'Kent Express',
-        shortLabel: 'KE',
-        flag: flags.uk,
-        url: 'https://www.kentexpress.co.uk/search/',
-        itemCodePattern: /^[A-Za-z0-9]{1,10}$/,
-        itemCodeHelp: 'Comma-separated item codes, can be alphanumeric (e.g., KX228006,9792761,207388)'
-      },
-      ireland: {
-        label: 'Ireland',
-        shortLabel: 'IE',
-        flag: flags.ie,
-        url: 'https://www.henryschein.ie/search/',
-        itemCodePattern: /^\d{7}$/,
-        itemCodeHelp: 'Comma-separated 7-digit codes (e.g., 5702440,1126402,1126403)'
-      },
-      canadaEn: {
-        label: 'Canada (English)',
-        shortLabel: 'CA-EN',
-        flag: flags.ca,
-        url: 'https://www.henryschein.ca/en-ca/search/',
-        itemCodePattern: /^\d{6,7}$/,
-        itemCodeHelp: 'Comma-separated 6 or 7-digit codes (e.g., 5702440,1126402,1126403)'
-      },
-      canadaFr: {
-        label: 'Canada (Français)',
-        shortLabel: 'CA-FR',
-        flag: flags.ca,
-        url: 'https://www.henryschein.ca/fr-ca/search/',
-        itemCodePattern: /^\d{6,7}$/,
-        itemCodeHelp: 'Comma-separated 6 or 7-digit codes (e.g., 5702440,1126402,1126403)'
-      },
-      france: {
-        label: 'France',
-        shortLabel: 'FR-FR',
-        flag: flags.fr,
-        url: 'https://www.henryschein.fr/search/',
-        itemCodePattern: /^\d{3}-\d{4}$/,
-        itemCodeHelp: 'Comma-separated codes in the format 878-0128, 123-4567, etc.'
-      },
-      netherlands: {
-        label: 'Netherlands (Staging)',
-        shortLabel: 'NL',
-        flag: flags.nl,
-        url: 'https://www1.henryschein.nl/search/',
-        itemCodePattern: /^\d{6}$/,
-        itemCodeHelp: 'Comma-separated 6-digit codes (e.g., 570244,112640,112640)'
-      },
-    }
-  };
 
   const handleFormTypeChange = (e) => {
     setIsSwitching(true);
     handleInputChange(e);
+    handleInputChange({
+      target: {
+        name: 'pageUrl',
+        value: COUNTRY_CONFIG[e.target.value][currentCountry].url
+      }
+    });
     setTimeout(() => setIsSwitching(false), 300);
   };
 
   // Get current country or default to 'us'
   const currentCountry = formData.country || 'us';
   const countryConfig = COUNTRY_CONFIG[formType][currentCountry];
-
-  // Update URL when country or formType changes
-  useEffect(() => {
-    const newUrl = COUNTRY_CONFIG[formType][currentCountry]?.url;
-    if (newUrl && formData.pageUrl !== newUrl) {
-      handleInputChange({
-        target: {
-          name: 'pageUrl',
-          value: newUrl
-        }
-      });
-    }
-  }, [currentCountry, formType]);
 
   // Handle country selection
   const handleCountrySelect = (countryKey) => {
@@ -360,6 +218,7 @@ const FormSection = ({ formData, errors, handleInputChange, handleBlur, selected
                       name="pageUrl"
                       value={formData.pageUrl || countryConfig.url}
                       onChange={handleInputChange}
+                      onPaste={linkImport.handlePaste}
                       isInvalid={!!errors.pageUrl}
                       required
                     />
@@ -371,11 +230,17 @@ const FormSection = ({ formData, errors, handleInputChange, handleBlur, selected
                   </div>
                 </div>
 
-                <Form.Text className="text-muted">
-                  {formType === 'oneweb'
-                    ? "Paste the full URL ending in .aspx"
-                    : `Default URL for ${countryConfig.label}. Modify if needed.`}
-                </Form.Text>
+                <LinkImportStatus
+                  filledCount={linkImport.filledCount}
+                  onUndo={linkImport.undo}
+                />
+                {linkImport.filledCount === 0 && (
+                  <Form.Text className="text-muted">
+                    {formType === 'oneweb'
+                      ? "Paste the full URL ending in .aspx, or a tagged link to fill in the form."
+                      : `Default URL for ${countryConfig.label}. You can also paste a tagged link to fill in the form.`}
+                  </Form.Text>
+                )}
               </Form.Group>
             </Col>
 
@@ -485,16 +350,7 @@ const FormSection = ({ formData, errors, handleInputChange, handleBlur, selected
                 name="division"
                 value={formData.division}
                 onChange={handleInputChange}
-                options={[
-                  { value: 'dental', label: 'Dental' },
-                  { value: 'medical', label: 'Medical' },
-                  { value: 'insource', label: 'Insource' },
-                  { value: 'international', label: 'International' },
-                  { value: 'specialmarkets', label: 'Special Markets' },
-                  { value: 'zahn', label: 'Zahn' },
-                  { value: '340b', label: '340b' },
-                  { value: 'corporate', label: 'Corporate' }
-                ]}
+                options={divisions}
                 required={!isGenericSelected}
               />
             </Col>

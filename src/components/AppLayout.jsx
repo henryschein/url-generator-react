@@ -1,3 +1,4 @@
+import { FaFilter } from 'react-icons/fa';
 import MainContent from './MainContent';
 import FilterPanel from './FilterPanel';
 import './AppLayout.css';
@@ -14,7 +15,8 @@ const AppLayout = ({
   isFormValid,
   showMobileFilters,
   onToggleMobileFilters,
-  removeSpacesFromItems
+  removeSpacesFromItems,
+  linkImport
 }) => {
   return (
     <div className="app-main-wrapper">
@@ -30,12 +32,12 @@ const AppLayout = ({
       <div className={`filter-column border-right ${showMobileFilters ? 'mobile-filter-open' : ''}`}>
         {/* Desktop Filter Header - Always Visible */}
         <div className="filter-header-desktop d-none d-lg-block">
-          <h5 className="mb-0">Filters</h5>
+          <h5 className="mb-0 d-flex align-items-center gap-2"><FaFilter size={14} aria-hidden="true" />Filters</h5>
         </div>
         
         {/* Mobile Filter Header */}
         <div className="filter-header-mobile d-lg-none">
-          <h5 className="mb-0">Filters</h5>
+          <h5 className="mb-0 d-flex align-items-center gap-2"><FaFilter size={14} aria-hidden="true" />Filters</h5>
           <button 
             className="btn-close" 
             onClick={onToggleMobileFilters}
@@ -62,6 +64,7 @@ const AppLayout = ({
           isFormValid={isFormValid}
           onToggleMobileFilters={onToggleMobileFilters}
           removeSpacesFromItems={removeSpacesFromItems}
+          linkImport={linkImport}
         />
       </div>
 

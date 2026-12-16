@@ -13,6 +13,13 @@ footer.footer {
   letter-spacing: .2rem;
 }
 
+.app-version {
+  margin: 1.5rem 0 0;
+  color: var(--highlight-color);
+  font-size: .75rem;
+  text-align: center;
+}
+
 .logo-wrap {
   display: flex;
   padding-bottom: 1rem;
